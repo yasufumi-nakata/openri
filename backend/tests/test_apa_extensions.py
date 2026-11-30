@@ -11,6 +11,21 @@ def _by_id(report, check_id):
     return next(f for f in report.findings if f.check_id == check_id)
 
 
+@pytest.mark.parametrize(
+    "reported, expected",
+    [
+        (".05", Status.PASSED),
+        (".050", Status.FAILED),
+        (".049", Status.PASSED),
+    ],
+)
+def test_rounded_equality_near_alpha(reported, expected):
+    # Two-sided p for z = 1.97 is approximately .04884.
+    text = f"The two-sided contrast yielded z = 1.97, p = {reported}."
+    report = analyze_manuscript(RunRequest(manuscript_text=text))
+    assert _by_id(report, "statistical_consistency").status == expected
+
+
 def test_chi_square_superscript_mismatch_detected():
     text = """
 Results

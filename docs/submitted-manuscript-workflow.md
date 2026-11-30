@@ -101,6 +101,7 @@ OpenRIの主眼は、著者が自分の原稿を軽く点検することでは�
 
 - `prompt_injection` または `pdf_hidden_text` のfailedは、AI判断前の保留対象にします。
 - `statistical_consistency` のfailedは、AI判断前の統計整合性確認対象にします。
+  両側検定の例で `z = 1.97` の再計算値は約 .04884 です。`p = .05` には小数第2位への丸めで収まります。`p = .050` は小数第3位を示すため、同じ値では説明できません。OpenRI は等号で記載した p 値の表示桁を読み取ります。検定統計量自体の丸めや片側検定の指定は、校閲時に原稿で確認してください。丸めが再計算に与える影響は [Nuijten et al. (2016)](https://doi.org/10.3758/s13428-015-0664-2) に検討例があります。
 - `reporting_transparency` や `ruleset_coverage` のwarningは、著者照会や事務局チェックで解消できる可能性があります。
 - `claim_evidence_alignment` のwarningは、claimを支える結果、図表、引用、限界、代替説明を1対1で確認する対象にします。
 - `citation_integrity` のwarningは、placeholder DOI、参考文献entry、本文中引用番号との対応を確認する対象にします。
