@@ -160,7 +160,7 @@ def _reported_p_consistent(calculated: float, p_text: str, op: str, tolerance: f
     # Preserve the literal precision: .05 and .050 do not specify the same interval.
     if "." in p_text and 0 < reported < 1:
         decimals = len(p_text.partition(".")[2])
-        if abs(calculated - reported) <= 0.5 * 10 ** -decimals:
+        if abs(calculated - reported) <= 0.5 * 10**-decimals:
             return True, False, False
     materially_different = abs(calculated - reported) > tolerance
     reported_passes = reported < 0.05
