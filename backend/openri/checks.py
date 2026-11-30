@@ -146,7 +146,8 @@ def _p_value(test: str, value: float, df1: float | None, df2: float | None) -> f
     return None
 
 
-def _reported_p_consistent(calculated: float, reported: float, op: str, tolerance: float) -> tuple[bool, bool, bool]:
+def _reported_p_consistent(calculated: float, p_text: str, op: str, tolerance: float) -> tuple[bool, bool, bool]:
+    reported = float(p_text)
     if op in {"<", "<="}:
         threshold_flip = not calculated <= reported + tolerance
         materially_different = threshold_flip and reported >= 0.01
@@ -155,6 +156,12 @@ def _reported_p_consistent(calculated: float, reported: float, op: str, toleranc
         threshold_flip = not calculated >= reported - tolerance
         materially_different = threshold_flip and reported >= 0.01
         return (not threshold_flip and not materially_different), threshold_flip, materially_different
+    # An equality may straddle alpha at the precision printed in the manuscript.
+    # Preserve the literal precision: .05 and .050 do not specify the same interval.
+    if "." in p_text and 0 < reported < 1:
+        decimals = len(p_text.partition(".")[2])
+        if abs(calculated - reported) <= 0.5 * 10 ** -decimals:
+            return True, False, False
     materially_different = abs(calculated - reported) > tolerance
     reported_passes = reported < 0.05
     calculated_passes = calculated < 0.05
@@ -204,7 +211,9 @@ def check_statistical_consistency(text: str, profile: dict) -> Finding:
         if _one_tailed_context(match.group(0)) and test.lower() in {"t", "z", "r"}:
             calculated = calculated / 2
 
-        consistent, threshold_flip, materially_different = _reported_p_consistent(calculated, reported, op, p_tolerance)
+        consistent, threshold_flip, materially_different = _reported_p_consistent(
+            calculated, match.group("p"), op, p_tolerance
+        )
         if not consistent:
             mismatches.append(
                 Evidence(
